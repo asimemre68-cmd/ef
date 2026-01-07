@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Devamsızlık Takibi</title>
+
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="icon.png">
+    <link rel="apple-touch-icon" href="icon.png">
+    <meta name="theme-color" content="#FF6D00">
+
+    <meta property="og:title" content="Devamsızlık Takibi">
+    <meta property="og:description" content="Ders yoklama durumunu buradan takip et.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="https://asimemre68.github.io/asimemre68-cmd/icon.png">
+    <meta property="og:url" content="https://asimemre68.github.io/asimemre68-cmd/">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+
+        :root {
+            /* Siyah & Turuncu Tema */
+            --bg-body: #000000;       
+            --bg-surface: #111111;    
+            --bg-header: #1a1a1a;     
+            --text-main: #eeeeee;
+            --border-color: #333333;
+            --primary: #FF6D00;       
+            --primary-hover: #E65100;
+            --status-present: #00E676; 
+            --status-absent: #FF1744;  
+            --shadow-hard: 0 4px 10px rgba(0,0,0,0.7);
+            --shadow-sticky: 2px 0 8px rgba(0,0,0,0.9);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            margin: 0;
+            padding: 15px;
+            padding-bottom: 80px;
+            user-select: none;
+        }
+
+        h2 {
+            text-align: center;
+            font-weight: 700;
+            margin-bottom: 10px;
+            font-size: 1.5rem;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-shadow: 0 0 10px rgba(255, 109, 0, 0.4);
+        }
+
+        /* YÜKLEME BUTONLARI */
+        .install-area {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            min-height: 40px; 
+        }
+
+        #btnInstall {
+            display: none; 
+            background-color: #222;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        #btnIosHelp {
+            display: none; 
+            background: none;
+            border: 1px solid #555;
+            color: #777;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* Ekleme Alanı */
+        .controls {
+            display: flex;
+            width: 100%;
+            gap: 8px;
+            margin-bottom: 20px;
+            background: var(--bg-surface);
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid #333;
+        }
+
+        input {
+            flex: 1;
+            width: 0;
+            min-width: 0;
+            padding: 10px;
+            background-color: #000;
+            border: 1px solid #444;
+            color: white;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            outline: none;
+        }
+        
+        input:focus { border-color: var(--primary); }
+
+        .btn-add {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0 16px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            white-space: nowrap;
+        }
+
+        /* TABLO ALANI - İNCE AYARLI */
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            background: var(--bg-surface);
+            border-radius: 12px;
+            border: 1px solid #333;
+            -webkit-overflow-scrolling: touch; 
+            position: relative;
+        }
+
+        table {
+            border-collapse: separate;
+            border-spacing: 0;
+            /* width: auto bırakıyoruz, içeriğe göre uzasın */
+            width: auto;
+        }
+
+        th, td {
+            /* Padding azaltıldı ki ekrana daha çok kutu sığsın */
+            padding: 12px 2px;
+            text-align: center;
+            border-bottom: 1px solid #222;
+            border-right: 1px solid #222;
+            font-size: 0.95rem;
+        }
+
+        th {
+            background-color: var(--bg-header);
+            color: var(--primary);
+            font-weight: 700;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            border-bottom: 2px solid var(--primary);
+        }
+
+        /* SABİT SÜTUN (Ders Adı) - Küçültüldü */
+        .sticky-col {
+            position: sticky;
+            left: 0;
+            background-color: var(--bg-surface);
+            z-index: 30;
+            text-align: left;
+            padding-left: 10px;
+            font-weight: 600;
+            color: #fff;
+            border-right: 2px solid #2a2a2a;
+            box-shadow: var(--shadow-sticky);
+            /* Bu genişlik + 5 kutu = Ekran Genişliği */
+            width: 125px; 
+            min-width: 125px;
+            max-width: 125px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        th.sticky-col {
+            background-color: var(--bg-header);
+            z-index: 40;
+            color: #fff;
+        }
+
+        /* HAFTA KUTULARI - İdeal Boyut */
+        .week-cell {
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1.1rem;
+            /* 45px genişlik x 5 tane = 225px. Ders adı (125) ile toplam 350px yapar */
+            min-width: 45px; 
+            height: 48px;
+        }
+
+        .week-cell.empty { color: #333; }
+        .week-cell.present { background-color: var(--status-present) !important; color: #000; }
+        .week-cell.absent { background-color: var(--status-absent) !important; color: #fff; }
+
+        .del-btn {
+            background: none;
+            border: none;
+            color: #555;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0 10px;
+        }
+        .del-btn:hover { color: var(--status-absent); }
+
+        .hint {
+            margin-top: 15px;
+            font-size: 0.75rem;
+            color: #666;
+            text-align: center;
+        }
+
+        /* iOS Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: var(--bg-surface);
+            padding: 25px;
+            border-radius: 16px;
+            border: 1px solid var(--primary);
+            max-width: 280px;
+            text-align: center;
+        }
+        .modal-content p { color: #ddd; margin: 15px 0; line-height: 1.4; }
+        .btn-close {
+            margin-top: 10px; background: var(--primary); border: none;
+            color: white; padding: 10px 25px; border-radius: 8px; cursor: pointer; font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Devamsızlık Takibi</h2>
+
+    <div class="install-area">
+        <button id="btnInstall">📲 Uygulamayı Yükle</button>
+        <button id="btnIosHelp" onclick="openIosModal()">?</button>
+    </div>
+
+    <div class="controls">
+        <input type="text" id="courseInput" placeholder="Ders Adı (Örn: MAT 103E)">
+        <button class="btn-add" onclick="addCourse()">EKLE</button>
+    </div>
+
+    <div class="table-wrapper">
+        <table id="attendanceTable">
+            <thead>
+                <tr>
+                    <th class="sticky-col">Dersler</th>
+                    <script>for(let i=1; i<=14; i++) document.write(`<th>${i}</th>`);</script>
+                    <th style="min-width: 50px; border-right: none;">Sil</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+    </div>
+
+    <div class="hint">← Diğer haftalar için kaydır →</div>
+
+    <div id="iosModal" class="modal-overlay">
+        <div class="modal-content">
+            <h3 style="color:var(--primary); margin-top:0;">Kurulum</h3>
+            <p>1. Aşağıdaki <span style="font-size:1.4rem">📤</span> <b>Paylaş</b> butonuna bas.</p>
+            <p>2. Menüden <b>"Ana Ekrana Ekle"</b> seçeneğini seç.</p>
+            <button class="btn-close" onclick="closeIosModal()">Tamam</button>
+        </div>
+    </div>
+
+    <script>
+        // PWA
+        let deferredPrompt;
+        const installBtn = document.getElementById('btnInstall');
+        const iosHelpBtn = document.getElementById('btnIosHelp');
+        const isIos = /iPhone|iPad|iPod/.test(navigator.userAgent);
+        const isInStandaloneMode = ('standalone' in window.navigator) && (window.navigator.standalone);
+        
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            installBtn.style.display = 'block';
+        });
+
+        installBtn.addEventListener('click', async () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                deferredPrompt = null;
+                installBtn.style.display = 'none';
+            }
+        });
+
+        if (isIos && !isInStandaloneMode) {
+            iosHelpBtn.style.display = 'block';
+        }
+
+        function openIosModal() { document.getElementById('iosModal').style.display = 'flex'; }
+        function closeIosModal() { document.getElementById('iosModal').style.display = 'none'; }
+
+        // UYGULAMA
+        let courses = JSON.parse(localStorage.getItem('orangeApp_Final_v2')) || [];
+
+        function save() {
+            localStorage.setItem('orangeApp_Final_v2', JSON.stringify(courses));
+            render();
+        }
+
+        function addCourse() {
+            const input = document.getElementById('courseInput');
+            const val = input.value.trim();
+            if(!val) return;
+            courses.push({ id: Date.now(), name: val, weeks: Array(14).fill(0) });
+            input.value = '';
+            save();
+        }
+
+        function toggle(id, idx) {
+            const c = courses.find(x => x.id === id);
+            c.weeks[idx] = (c.weeks[idx] + 1) % 3;
+            save();
+        }
+
+        function remove(id) {
+            if(confirm('Silinsin mi?')) {
+                courses = courses.filter(x => x.id !== id);
+                save();
+            }
+        }
+
+        function render() {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+            courses.forEach(c => {
+                const tr = document.createElement('tr');
+                let html = `<td class="sticky-col">${c.name}</td>`;
+                c.weeks.forEach((status, i) => {
+                    let cls = 'week-cell';
+                    let txt = '·';
+                    if(status === 0) cls += ' empty';
+                    else if(status === 1) { cls += ' present'; txt = '✓'; }
+                    else if(status === 2) { cls += ' absent'; txt = '✕'; }
+                    html += `<td class="${cls}" onclick="toggle(${c.id}, ${i})">${txt}</td>`;
+                });
+                html += `<td style="border-right: none;"><button class="del-btn" onclick="remove(${c.id})">🗑</button></td>`;
+                tr.innerHTML = html;
+                tbody.appendChild(tr);
+            });
+        }
+        
+        render();
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js');
+            });
+        }
+    </script>
+</body>
+</html>

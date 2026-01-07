@@ -1,0 +1,17 @@
+{
+  "name": "Devamsızlık Takibi",
+  "short_name": "Devamsızlık",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#FF6D00",
+  "orientation": "portrait",
+  "scope": "/",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
